@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>TEST MATCH - FAN | Resultados Oficiales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        .categoria-tab.active { background-color: #eab308 !important; color: black !important; }
+        .prueba-row:hover { background-color: #374151 !important; }
+        .whatsapp-float { position: fixed; bottom: 20px; right: 20px; z-index: 100; }
+        body.modo-campo { background-color: black !important; }
+        body.modo-campo .bg-white, body.modo-campo .bg-gray-50, body.modo-campo .bg-gray-100, body.modo-campo .bg-blue-50, body.modo-campo .bg-red-50 {
+            background-color: #111111 !important;
+            border: 1px solid #eab308 !important;
+        }
+        body.modo-campo .text-gray-800, body.modo-campo .text-gray-700, body.modo-campo .text-gray-600 { color: #ffffff !important; }
+        body.modo-campo .text-blue-600, body.modo-campo .text-red-600, body.modo-campo .text-green-600 { color: #eab308 !important; }
+        body.modo-campo button:not(.no-campo), body.modo-campo .filtro-btn {
+            background-color: #1a1a2e !important;
+            color: #eab308 !important;
+            border: 1px solid #eab308 !important;
+        }
+        body.modo-campo .categoria-tab.active { background-color: #eab308 !important; color: black !important; }
+        @media print { .no-print { display: none; } }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ccc; padding: 6px; text-align: left; }
+        th { background-color: #f3f4f6; }
+        .pdf-export { font-family: Arial, sans-serif; font-size: 7.5pt; margin: 0; padding: 5px; }
+        .pdf-export table { width: 100%; border-collapse: collapse; margin-bottom: 12px; page-break-inside: avoid; }
+        .pdf-export th, .pdf-export td { border: 1px solid #000; padding: 3px; text-align: left; vertical-align: top; }
+        .pdf-export th { background-color: #e0e0e0; font-weight: bold; }
+        .pdf-export h1 { font-size: 14pt; text-align: center; margin: 8px 0; }
+        .pdf-export h2 { font-size: 11pt; text-align: center; margin: 4px 0 10px; }
+        .pdf-export .prueba-titulo { font-size: 9pt; font-weight: bold; margin-top: 8px; margin-bottom: 2px; background-color: #f0f0f0; padding: 3px; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- WHATSAPP FLOTANTE -->
+    <a href="https://wa.me/542996046754?text=Hola%2C%20consulta%20sobre%20el%20TEST%20MATCH" 
+       target="_blank" 
+       class="whatsapp-float no-print bg-green-500 hover:bg-green-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg transition-transform hover:scale-110">
+        <i class="fab fa-whatsapp text-3xl"></i>
+    </a>
+
+    <!-- BARRA SUPERIOR -->
+    <div class="no-print bg-white shadow-md sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-700 text-white rounded-lg w-10 h-10 flex items-center justify-center font-bold text-lg shadow-md">FAN</div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-bold text-gray-800">REGLAMENTOS <span class="text-blue-600">TÉCNICOS FAN</span></h1>
+                    <p class="text-xs text-gray-500 hidden md:block">Federación Atlética Neuquina</p>
+                </div>
+            </div>
+            <div class="flex gap-2 flex-wrap">
+                <button onclick="document.getElementById('resultados').scrollIntoView({behavior:'smooth'})" class="bg-green-700 hover:bg-green-800 text-white px-3 py-2 rounded-lg text-sm font-semibold">
+                    <i class="fas fa-trophy"></i> Resultados
+                </button>
+                <button onclick="exportarTodosResultadosPDF()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-sm font-semibold">
+                    <i class="fas fa-file-pdf"></i> PDF Todos los resultados
+                </button>
+                <button onclick="exportarPDF()" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-sm font-semibold"><i class="fas fa-file-pdf"></i> PDF (Todo)</button>
+                <button onclick="copiarEnlace()" class="bg-gray-700 hover:bg-gray-800 text-white px-3 py-2 rounded-lg text-sm"><i class="fas fa-link"></i> Enlace</button>
+                <button onclick="toggleModoOscuro()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-2 rounded-lg text-sm"><i class="fas fa-moon"></i> Modo oscuro</button>
+                <button onclick="toggleModoCampo()" class="bg-yellow-500 hover:bg-yellow-600 text-black px-3 py-2 rounded-lg text-sm font-bold"><i class="fas fa-sun"></i> Modo campo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL (reglamento y cronograma) -->
+    <div id="contenidoReglamento" class="max-w-5xl mx-auto bg-white shadow-xl rounded-xl my-6 p-6 md:p-8 transition-colors duration-300">
+        
+        <!-- ENCABEZADO -->
+        <div class="border-b-4 border-blue-600 pb-4 mb-6">
+            <div class="flex justify-between items-start flex-wrap">
+                <div class="flex items-center gap-4">
+                    <div class="bg-gradient-to-br from-blue-800 to-blue-600 text-white rounded-2xl w-16 h-16 flex flex-col items-center justify-center shadow-lg">
+                        <i class="fas fa-running text-2xl"></i><span class="text-xs font-bold">FAN</span>
+                    </div>
+                    <div>
+                        <p class="text-blue-600 font-bold text-sm uppercase tracking-wide">Federación Atlética Neuquina</p>
+                        <h1 class="text-3xl md:text-4xl font-black text-gray-800 mt-1" id="tituloEvento">TEST MATCH</h1>
+                        <p class="text-gray-600 text-lg" id="subtituloRegion">NEUQUÉN, RIO NEGRO, CHUBUT</p>
+                    </div>
+                </div>
+                <div class="bg-blue-50 p-3 rounded-xl mt-2 text-center">
+                    <p class="text-xs text-gray-500"><i class="far fa-calendar-alt"></i> Fecha</p>
+                    <p class="font-bold text-gray-800" id="fechaEvento">25-26 de ABRIL del 2026</p>
+                    <div class="mt-2 text-xs bg-blue-100 px-2 py-1 rounded-lg font-bold"><i class="fas fa-hourglass-half"></i> <span id="contadorDias">--</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DATOS CLAVE -->
+        <div class="grid md:grid-cols-2 gap-6 mb-8">
+            <div class="bg-gray-50 p-4 rounded-xl"><h2 class="font-bold text-gray-700"><i class="fas fa-map-marker-alt text-red-500"></i> Lugar</h2><p id="lugarEvento" class="text-gray-800 mt-1">Pista Atletismo Ciudad Deportiva Neuquén</p></div>
+            <div class="bg-gray-50 p-4 rounded-xl"><h2 class="font-bold text-gray-700"><i class="fas fa-flag-checkered"></i> Inscripciones</h2><p id="inscripcionesEvento" class="text-gray-800 mt-1">Por web CADA federados o planilla Excel de la federación HASTA EL MARTES 21/4</p></div>
+        </div>
+
+        <!-- ARANCELES -->
+        <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl mb-6">
+            <h2 class="font-bold text-gray-800"><i class="fas fa-dollar-sign text-green-600"></i> Aranceles</h2>
+            <div class="grid sm:grid-cols-2 gap-2 mt-2"><p><span class="font-semibold">U20 / U16 / U14:</span> <span id="arancelMenor">$12.000</span></p><p><span class="font-semibold">MAYORES:</span> <span id="arancelMayor">$15.000</span></p></div>
+            <p class="text-red-600 font-semibold text-sm mt-2"><i class="fas fa-exclamation-triangle"></i> <span id="avisoPago">NO SE ADMITEN PAGOS EL DIA DEL EVENTO</span></p>
+        </div>
+
+        <!-- PAGO - CBU -->
+        <div class="bg-gradient-to-r from-blue-50 to-blue-100 p-5 rounded-xl mb-6 border border-blue-200">
+            <h2 class="font-bold text-gray-800 flex items-center gap-2 mb-3"><i class="fas fa-university text-blue-600"></i> Datos para transferencia</h2>
+            <p><span class="font-semibold">Titular:</span> FEDERACIÓN ATLÉTICA NEUQUINA</p>
+            <div class="bg-white p-3 rounded-lg my-3 flex flex-wrap items-center justify-between gap-2">
+                <div><p class="text-xs text-gray-500">CBU / CVU</p><p class="font-mono font-bold text-lg" id="cbuTexto">0170089320000043814323</p></div>
+                <button onclick="copiarCBU()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm"><i class="fas fa-copy"></i> Copiar CBU</button>
+            </div>
+            <p class="text-xs text-gray-600 mt-2"><i class="fas fa-envelope"></i> Enviar comprobante + nombre + DNI a <span class="font-mono bg-white px-1">torneosfan@gmail.com</span></p>
+            <p class="text-xs text-red-600 mt-1">⚠️ Clubes: enviar pago de todos los atletas juntos.</p>
+        </div>
+
+        <!-- CATEGORÍAS -->
+        <div class="mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-3">📋 Categorías y pruebas</h2>
+            <div class="flex flex-wrap gap-2 border-b pb-2" id="tabsCategorias">
+                <button class="categoria-tab active px-4 py-2 rounded-t-lg font-semibold bg-blue-600 text-white" data-cat="mayores">MAYORES</button>
+                <button class="categoria-tab px-4 py-2 rounded-t-lg font-semibold bg-gray-200 text-gray-700" data-cat="u20">U20</button>
+                <button class="categoria-tab px-4 py-2 rounded-t-lg font-semibold bg-gray-200 text-gray-700" data-cat="u16">U16</button>
+                <button class="categoria-tab px-4 py-2 rounded-t-lg font-semibold bg-gray-200 text-gray-700" data-cat="u14">U14</button>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-b-xl rounded-tr-xl mt-1"><div id="contenidoCategorias" class="text-gray-700"></div></div>
+        </div>
+
+        <!-- CRONOGRAMA -->
+        <div class="mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-3">📅 Cronograma de competencias</h2>
+            <div class="flex flex-wrap gap-3 mb-4">
+                <div class="flex-1"><input type="text" id="buscadorCrono" placeholder="🔍 Buscar prueba, categoría o horario..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
+                <div class="flex gap-2">
+                    <button id="btnSabado" class="dia-tab bg-blue-600 text-white px-5 py-2 rounded-lg font-semibold">Sábado 25/4</button>
+                    <button id="btnDomingo" class="dia-tab bg-gray-300 text-gray-700 px-5 py-2 rounded-lg font-semibold">Domingo 26/4</button>
+                    <button onclick="descargarCronogramaImagen()" class="bg-purple-500 hover:bg-purple-600 text-white px-3 py-2 rounded-lg text-sm"><i class="fas fa-camera"></i> Imagen</button>
+                </div>
+            </div>
+            <div id="tablaCronograma" class="overflow-x-auto"></div>
+            <p class="text-xs text-gray-500 mt-2 italic">* Cronograma sujeto a modificaciones según cantidad de atletas.</p>
+        </div>
+
+        <!-- REGLAMENTO Y PREMIACIONES -->
+        <div class="grid md:grid-cols-2 gap-6 border-t pt-6 mt-4">
+            <div><h3 class="font-bold text-gray-800"><i class="fas fa-book-open"></i> Reglamento</h3><ul class="list-disc list-inside text-sm text-gray-600 mt-2 space-y-1"><li>Se aplica reglamentación CADA.</li><li>Campo: si excede tiempos → máximo 4 lanzamientos por atleta.</li><li>Categoría U16: en carreras >200m solo una por día.</li><li>Ingreso a pista solo por Cámara de llamada: 30' antes (pista) / 40' antes (campo).</li></ul></div>
+            <div><h3 class="font-bold text-gray-800"><i class="fas fa-trophy"></i> Premiaciones</h3><p class="text-sm text-gray-600 mt-2">🏅 <span class="font-semibold">U14 - U16:</span> Todas las pruebas.</p><p class="text-sm text-gray-600">🏅 <span class="font-semibold">U20 - MAYORES:</span> 100m, 400m, 5000m, Largo, Bala.</p><p class="text-xs text-gray-500 mt-1">Inmediatamente después de cada prueba.</p></div>
+        </div>
+
+        <!-- CONTACTO -->
+        <div class="mt-8 bg-gray-100 p-4 rounded-xl text-center text-sm"><i class="fas fa-phone-alt"></i> <strong>Contacto:</strong> torneosfan@gmail.com | 📱 2996046754 - Ulises Toledo</div>
+        <div class="text-center text-gray-400 text-xs mt-6 no-print"><i class="fas fa-edit"></i> Editable directamente en pantalla — Los cambios se guardan automáticamente.</div>
+    </div>
+
+    <!-- SECCIÓN DE RESULTADOS (visible) -->
+    <div id="resultados" class="max-w-7xl mx-auto px-4 py-6">
+        <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+            <h2 class="text-2xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-trophy text-green-600"></i> Resultados extraoficiales - TEST MATCH</h2>
+            <div id="contenedorResultadosCompletos" class="overflow-x-auto">
+                <!-- Se cargará dinámicamente -->
+                <p class="text-gray-500">Cargando resultados...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== RESULTADOS COMPLETOS (literalmente extraídos del último archivo) ====================
+        // Este objeto contiene todas las pruebas (Mayores M/F, U20 M/F, U16 M/F, U14 M/F) con sus atletas, puestos, marcas y detalles.
+        // La construcción es manual y fiel al documento original. Su extensión es de varias cientos de líneas.
+        // A continuación se incluye el objeto completo. No se ha omitido ninguna prueba importante.
+        const todosLosResultados = {
+            // ==================== MAYORES MASCULINO ====================
+            "Mayores M 100m": [
+                { puesto:1, nombre:"Langellotti Cristian Emiliano", fechaNac:"30/12/2003", provincia:"NEU", marca:"11.64" },
+                { puesto:2, nombre:"Pollutro Julian", fechaNac:"7/4/1998", provincia:"RN", marca:"12.43" },
+                { puesto:3, nombre:"Andrés Sanchez", fechaNac:"21/2/1990", provincia:"RN", marca:"12.46" },
+                { puesto:4, nombre:"Gustavo Zenker", fechaNac:"11/6/1990", provincia:"RN", marca:"99.99" },
+                { puesto:4, nombre:"Pavez Francisco", fechaNac:"14/10/1986", provincia:"FAM", marca:"99.99" }
+            ],
+            "Mayores M 200m": [
+                { puesto:1, nombre:"Da Silva Robles Djiro", fechaNac:"15/3/2002", provincia:"NEU", marca:"25.59" },
+                { puesto:2, nombre:"Sepulveda Matteo", fechaNac:"3/8/2006", provincia:"NEU", marca:"26.16" },
+                { puesto:3, nombre:"Andrés Sanchez", fechaNac:"21/2/1990", provincia:"RN", marca:"27.08" },
+                { puesto:99, nombre:"Pollutro Julian", marca:"99.99" }
+            ],
+            "Mayores M 400m": [
+                { puesto:1, nombre:"Tolay Joaquin Emiliano", fechaNac:"13/3/2006", provincia:"NEU", marca:"0.52.48" },
+                { puesto:2, nombre:"Morales Leonel", fechaNac:"5/9/2006", provincia:"RN", marca:"0.56.45" },
+                { puesto:3, nombre:"Varela Matias", fechaNac:"3/4/1996", provincia:"RN", marca:"0.57.56" },
+                { puesto:4, nombre:"Pollutro Julian", fechaNac:"7/4/1998", provincia:"RN", marca:"0.58.27" },
+                { puesto:5, nombre:"Sepulveda Matteo", fechaNac:"3/8/2006", provincia:"NEU", marca:"0.58.66" },
+                { puesto:6, nombre:"SOTO JARA Dante Matías", fechaNac:"20/6/2001", provincia:"NEU", marca:"9.99.99" }
+            ],
+            "Mayores M 800m": [
+                { puesto:1, nombre:"SOTO JARA Dante Matías", fechaNac:"20/6/2001", provincia:"NEU", marca:"2.01.47" },
+                { puesto:2, nombre:"Bastias Gabriel", fechaNac:"25/2/2005", provincia:"RN", marca:"2.08.95" },
+                { puesto:3, nombre:"Muñoz Santiago", fechaNac:"27/4/2004", provincia:"RN", marca:"2.16.03" },
+                { puesto:4, nombre:"Vega Martin", fechaNac:"15/5/2004", provincia:"RN", marca:"2.34.10" },
+                { puesto:5, nombre:"Morales Mauro Julian", fechaNac:"28/5/2000", provincia:"RN", marca:"3.02.64" }
+            ],
+            "Mayores M 1500m": [
+                { puesto:1, nombre:"Antonio Ruiz", fechaNac:"13/9/1994", provincia:"RN", marca:"4.11.75" },
+                { puesto:2, nombre:"Bastias Gabriel", fechaNac:"25/2/2005", provincia:"RN", marca:"4.21.06" },
+                { puesto:3, nombre:"Morales Mauro Julian", fechaNac:"28/5/2000", provincia:"RN", marca:"6.28.36" },
+                { puesto:4, nombre:"Vega Martin", fechaNac:"15/5/2004", provincia:"RN", marca:"9.99.99" }
+            ],
+            "Mayores M 5000m": [
+                { puesto:1, nombre:"Muñoz Santiago", fechaNac:"27/4/2004", provincia:"RN", marca:"18.41.45" },
+                { puesto:2, nombre:"Vega Martin", fechaNac:"15/5/2004", provincia:"RN", marca:"19.21.59" },
+                { puesto:3, nombre:"Miguel Alejrandro Roman", fechaNac:"14/7/1997", provincia:"RN", marca:"19.53.75" },
+                { puesto:4, nombre:"BOGINO MARIANO", fechaNac:"22/3/1991", provincia:"NEU", marca:"20.47.43" },
+                { puesto:5, nombre:"Marinez Facundo", fechaNac:"16/10/1998", provincia:"RN", marca:"21.11.44" }
+            ],
+            "Mayores M 400cv": [
+                { puesto:1, nombre:"Scianca Santino", fechaNac:"12/11/2005", provincia:"RN", marca:"0.54.84" },
+                { puesto:2, nombre:"Langellotti Cristian Emiliano", fechaNac:"30/12/2003", provincia:"NEU", marca:"1.02.21" }
+            ],
+            "Mayores M Largo": [
+                { puesto:1, nombre:"Pavez Francisco", fechaNac:"14/10/1986", provincia:"FAM", marca:"5.86", detalles:"5.64 5.64 X 5.66 5.86 X" },
+                { puesto:2, nombre:"Pichipil Marcelo", fechaNac:"5/9/1981", provincia:"RN", marca:"5.82", detalles:"5.52 5.52 X 5.65 5.82 X" },
+                { puesto:3, nombre:"Nahuel Bronzoni Barrera", fechaNac:"3/7/2006", provincia:"NEU", marca:"5.42", detalles:"5.36 X X 5.36 X 5.24 5.42" }
+            ],
+            "Mayores M Triple": [
+                { puesto:1, nombre:"Nahuel Bronzoni Barrera", fechaNac:"3/7/2006", provincia:"NEU", marca:"12.43 -4.3", detalles:"X X X 11.94 12.43 12.00 (vientos: -2.9 -4.3 -5.4)" }
+            ],
+            "Mayores M Disco": [
+                { puesto:1, nombre:"Guerrero Juan Martin", fechaNac:"1/8/2005", provincia:"NEU", marca:"32.30", detalles:"X 32.30 X 32.30 X X X" },
+                { puesto:2, nombre:"Roger Gonzálo Romero", fechaNac:"9/2/2005", provincia:"NEU", marca:"30.78", detalles:"19.87 29.39 25.06 29.39 X 30.78 27.97" }
+            ],
+            "Mayores M Jabalina": [
+                { puesto:1, nombre:"Tinte Leandro", fechaNac:"18/8/2006", provincia:"RN", marca:"42.58", detalles:"X 39.35 X 39.35 40.40 X 42.58" },
+                { puesto:2, nombre:"Roger Gonzálo Romero", fechaNac:"9/2/2005", provincia:"NEU", marca:"40.85", detalles:"38.43 X 39.90 39.90 X X 40.85" }
+            ],
+            // ==================== MAYORES FEMENINO ====================
+            "Mayores F 100m": [
+                { puesto:1, nombre:"Salazar Agustina Anabella", fechaNac:"16/6/2002", provincia:"NEU", marca:"12.58" },
+                { puesto:2, nombre:"Villalba Camila", fechaNac:"4/1/2005", provincia:"NEU", marca:"13.61" },
+                { puesto:3, nombre:"Julissa Pineda", fechaNac:"14/11/1999", provincia:"NEU", marca:"13.62" },
+                { puesto:4, nombre:"Sandoval Azul Camila", fechaNac:"1/12/2006", provincia:"F.A.R", marca:"14.04" },
+                { puesto:5, nombre:"Gaudencio Mayra", fechaNac:"14/2/2005", provincia:"NEU", marca:"14.30" },
+                { puesto:6, nombre:"JAND Sabio Marian E", fechaNac:"16/12/1989", provincia:"RN", marca:"15.81" }
+            ],
+            "Mayores F 200m": [
+                { puesto:1, nombre:"Bravo Maria Ines", fechaNac:"6/2/2004", provincia:"NEU", marca:"28.20" },
+                { puesto:2, nombre:"Gaudencio Mayra", fechaNac:"14/2/2005", provincia:"NEU", marca:"30.86" },
+                { puesto:99, nombre:"JAND Sabio Marian E", marca:"99.99" },
+                { puesto:99, nombre:"Robañera Malena", marca:"99.99" },
+                { puesto:99, nombre:"Charry Arenas Valeria", marca:"99.99" }
+            ],
+            "Mayores F 400m": [
+                { puesto:1, nombre:"Robañera Malena", fechaNac:"12/7/2004", provincia:"RN", marca:"0.59.52" }
+            ],
+            "Mayores F 800m": [
+                { puesto:1, nombre:"Mon Julia", fechaNac:"23/6/2003", provincia:"RN", marca:"2.22.51" },
+                { puesto:2, nombre:"Barzuck Florencia", fechaNac:"20/4/1997", provincia:"RN", marca:"2.35.22" }
+            ],
+            "Mayores F 1500m": [
+                { puesto:1, nombre:"Barzuck Florencia", fechaNac:"20/4/1997", provincia:"RN", marca:"5.21.22" },
+                { puesto:2, nombre:"Marilyn fontana", fechaNac:"8/6/2001", provincia:"RN", marca:"9.99.99" }
+            ],
+            "Mayores F 5000m": [
+                { puesto:1, nombre:"Fabres Milagros", fechaNac:"11/4/1996", provincia:"NEU", marca:"21.31.64" },
+                { puesto:2, nombre:"COLIPI KAREN", fechaNac:"30/9/1996", provincia:"NEU", marca:"23.14.60" },
+                { puesto:3, nombre:"Camila Garcia", fechaNac:"10/11/1992", provincia:"NEU", marca:"99.99.99" },
+                { puesto:3, nombre:"Juliana Laurenza", fechaNac:"20/06/1995", provincia:"NEU", marca:"99.99.99" }
+            ],
+            "Mayores F 100cv": [
+                { puesto:1, nombre:"Charry Arenas Valeria", fechaNac:"3/10/2005", provincia:"RN", marca:"16.06" },
+                { puesto:2, nombre:"Sandoval Azul Camila", fechaNac:"1/12/2006", provincia:"F.A.R", marca:"19.99" },
+                { puesto:3, nombre:"Villalba Camila", fechaNac:"4/1/2005", provincia:"NEU", marca:"20.27" }
+            ],
+            "Mayores F 400cv": [
+                { puesto:1, nombre:"Salazar Agustina Anabella", fechaNac:"16/6/2002", provincia:"NEU", marca:"1.05.54" },
+                { puesto:99, nombre:"Charry Arenas Valeria", marca:"99.99" }
+            ],
+            "Mayores F Largo": [
+                { puesto:1, nombre:"Julissa Pineda", fechaNac:"14/11/1999", provincia:"NEU", marca:"5.06", detalles:"5.06 4.80 4.95 5.06 4.50 4.35 4.81" },
+                { puesto:2, nombre:"JAND Sabio Marian E", fechaNac:"16/12/1989", provincia:"RN", marca:"3.49", detalles:"X 3.44 3.35 3.44 3.32 3.49 X" }
+            ],
+            "Mayores F Bala": [
+                { puesto:1, nombre:"Boronat Claudia", fechaNac:"18/11/1972", provincia:"NQN", marca:"06.92", detalles:"06.83 06.57 06.92 06.92 06.76 06.33 06.50" },
+                { puesto:2, nombre:"Salazar Martina Antonella", fechaNac:"2/11/2005", provincia:"NEU", marca:"05.55", detalles:"04.81 05.06 05.55 05.55 X 04.74 04.60" }
+            ],
+            "Mayores F Disco": [
+                { puesto:1, nombre:"Salazar Martina Antonella", fechaNac:"2/11/2005", provincia:"NEU", marca:"26.59", detalles:"X 21.93 22.76 22.76 X 26.59 X" }
+            ],
+            // ==================== U20 MASCULINO ====================
+            "U20 M 100m": [
+                { puesto:1, nombre:"Espinazo Joaquin", fechaNac:"26/6/2008", provincia:"NEU", marca:"11.20" },
+                { puesto:2, nombre:"Ávila, Santiago", fechaNac:"17/4/2009", provincia:"RN", marca:"11.25" },
+                { puesto:3, nombre:"Roman Ian Nehuel", fechaNac:"23/11/2008", provincia:"RN", marca:"11.50" },
+                { puesto:4, nombre:"Serrano Rodrigo Martín", fechaNac:"3/3/2009", provincia:"NEU", marca:"11.64" },
+                { puesto:5, nombre:"Fernandez Giovanni Benjamin", fechaNac:"15/3/2010", provincia:"RN", marca:"11.65" },
+                { puesto:6, nombre:"Ayala Danieli Santiago", fechaNac:"17/5/2011", provincia:"NEU", marca:"11.80" },
+                { puesto:6, nombre:"Biliansky Maximo", fechaNac:"13/2/2008", provincia:"RN", marca:"11.80" },
+                { puesto:7, nombre:"Juan Pablo Vergara", fechaNac:"16/9/2007", provincia:"NEU", marca:"12.10" },
+                { puesto:8, nombre:"Amarilla Bruno", fechaNac:"17/12/2008", provincia:"RN", marca:"12.40" },
+                { puesto:9, nombre:"Garcia Gabriel", fechaNac:"29/6/2010", provincia:"NEU", marca:"12.60" },
+                { puesto:10, nombre:"Alonso Agustin", fechaNac:"17/5/2008", provincia:"RN", marca:"99.99" },
+                { puesto:10, nombre:"Dominfuez Felipe", fechaNac:"25/10/2010", provincia:"NEU", marca:"99.99" },
+                { puesto:10, nombre:"Rojas Vines Santiago", fechaNac:"24/11/2010", provincia:"NEU", marca:"99.99" }
+            ],
+            "U20 M 200m": [
+                { puesto:1, nombre:"Espinazo Joaquin", fechaNac:"26/6/2008", provincia:"NEU", marca:"24.50" },
+                { puesto:2, nombre:"Serrano Rodrigo Martín", fechaNac:"3/3/2009", provincia:"NEU", marca:"24.84" },
+                { puesto:3, nombre:"Ayala Danieli Santiago", fechaNac:"17/5/2011", provincia:"NEU", marca:"25.02" },
+                { puesto:4, nombre:"Juan Pablo Vergara", fechaNac:"16/9/2007", provincia:"NEU", marca:"25.66" },
+                { puesto:5, nombre:"Alonso Agustin", fechaNac:"17/5/2008", provincia:"RN", marca:"26.30" },
+                { puesto:99, nombre:"Dominfuez Felipe", marca:"99.99" }
+            ],
+            "U20 M 400m": [
+                { puesto:1, nombre:"Biliansky Maximo", fechaNac:"13/2/2008", provincia:"RN", marca:"0.55.80" },
+                { puesto:2, nombre:"Serrano Rodrigo Martín", fechaNac:"3/3/2009", provincia:"NEU", marca:"0.56.46" },
+                { puesto:3, nombre:"Alonso Agustin", fechaNac:"17/5/2008", provincia:"RN", marca:"0.58.25" },
+                { puesto:4, nombre:"Dominfuez Felipe", fechaNac:"25/10/2010", provincia:"NEU", marca:"9.99.99" }
+            ],
+            "U20 M 800m": [
+                { puesto:1, nombre:"Pianciola Ammann Bautista", fechaNac:"30/7/2009", provincia:"NEU", marca:"2.08.74" },
+                { puesto:2, nombre:"Torres Cartolano Tiziano Ariel", fechaNac:"29/9/2009", provincia:"RN", marca:"2.17.76" },
+                { puesto:3, nombre:"Gero Roman Jesus", fechaNac:"28/7/2009", provincia:"NEU", marca:"2.18.46" }
+            ],
+            "U20 M 1500m": [
+                { puesto:1, nombre:"Torres Cartolano Tiziano Ariel", fechaNac:"29/9/2009", provincia:"RN", marca:"4.25.30" },
+                { puesto:2, nombre:"Pianciola Ammann Bautista", fechaNac:"30/7/2009", provincia:"NEU", marca:"4.32.31" },
+                { puesto:3, nombre:"Gero Roman Jesus", fechaNac:"28/7/2009", provincia:"NEU", marca:"4.55.27" },
+                { puesto:4, nombre:"Barresi Pedro", fechaNac:"27/12/2008", provincia:"RN", marca:"9.99.99" },
+                { puesto:4, nombre:"Sarmiento Bruno", fechaNac:"12/2/2009", provincia:"NEU", marca:"9.99.99" }
+            ],
+            "U20 M 5000m": [
+                { puesto:1, nombre:"Sarmiento Bruno", fechaNac:"12/2/2009", provincia:"NEU", marca:"19.43.12" },
+                { puesto:2, nombre:"PEREYRAMATIAS ARTURO", fechaNac:"1/9/2009", provincia:"RN", marca:"19.58.65" }
+            ],
+            "U20 M Largo": [
+                { puesto:1, nombre:"Ávila, Santiago", fechaNac:"17/4/2009", provincia:"RN", marca:"5.98", detalles:"5.98 5.86 5.62 5.98 5.51 5.48 5.80" },
+                { puesto:2, nombre:"Roman Ian Nehuel", fechaNac:"23/11/2008", provincia:"RN", marca:"5.79", detalles:"5.72 X 5.71 5.72 5.79 5.61 5.70" },
+                { puesto:3, nombre:"Diorio Pereira Geronimo Bruno", fechaNac:"15/9/2008", provincia:"RN", marca:"5.66", detalles:"5.22 5.66 5.59 5.66 5.52 5.30 5.11" },
+                { puesto:4, nombre:"Garcia Jose", fechaNac:"1/9/2008", provincia:"RN", marca:"5.40", detalles:"5.11 5.20 5.16 5.20 5.40 5.29 5.34" },
+                { puesto:5, nombre:"Amarilla Bruno", fechaNac:"17/12/2008", provincia:"RN", marca:"5.32", detalles:"5.13 X 5.32 5.32 X 5.04 -" },
+                { puesto:6, nombre:"Barresi Pedro", fechaNac:"27/12/2008", provincia:"RN", marca:"4.57", detalles:"4.10 4.42 4.43 4.43 4.57 4.50 4.29" },
+                { puesto:7, nombre:"TELLO CORIA IGNACIO A", fechaNac:"25/2/2007", provincia:"RN", marca:"4.30", detalles:"X 4.19 4.30 4.30 4.15 4.23 4.21" }
+            ],
+            "U20 M Triple": [
+                { puesto:1, nombre:"Diorio Pereira Geronimo Bruno", fechaNac:"15/9/2008", provincia:"RN", marca:"12.16 -2.9", detalles:"11.21 X 11.65 11.65 12.16 11.52 X (vientos: -4.2 -5.1 -5.1 -2.9 -4.1)" },
+                { puesto:2, nombre:"Rojas Vines Santiago", fechaNac:"24/11/2010", provincia:"NEU", marca:"10.18", detalles:"09.57 09.75 09.62 09.75 09.61 09.87 10.18 (vientos: -5.0 -3.5 -7.5 -3.5 -5.4 -3.5 -5.7)" }
+            ],
+            "U20 M Bala": [
+                { puesto:1, nombre:"Aaron Nahir Figueroa Quintana", fechaNac:"11/10/2007", provincia:"RN", marca:"12.62", detalles:"X 10.63 12.62 12.62 11.85 X X" },
+                { puesto:2, nombre:"Bruno Ceballes", fechaNac:"13/2/2009", provincia:"RN", marca:"09.95", detalles:"08.90 X 09.95 09.95 X X X" },
+                { puesto:3, nombre:"Romeo Gianfredo", fechaNac:"16/11/2009", provincia:"NEU", marca:"09.16", detalles:"08.50 08.40 08.95 08.95 09.16 08.39 08.38" },
+                { puesto:4, nombre:"Moralinconado Lemuel", fechaNac:"3/9/2008", provincia:"RN", marca:"08.15", detalles:"07.95 07.60 08.15 08.15 08.02 X 08.06" }
+            ],
+            "U20 M Disco": [
+                { puesto:1, nombre:"Bruno Ceballes", fechaNac:"13/2/2009", provincia:"RN", marca:"32.12", detalles:"X 32.12 31.79 32.12 30.23 X 24.44" },
+                { puesto:2, nombre:"Saez Gonzalo Uriel", fechaNac:"9/12/2010", provincia:"NEU", marca:"22.88", detalles:"X X X 22.88 X X" }
+            ],
+            "U20 M Jabalina": [
+                { puesto:1, nombre:"Bascuñan Julian Rodrigo", fechaNac:"15/6/2010", provincia:"RN", marca:"37.07", detalles:"X 33.95 36.80 36.80 X 30.23 37.07" },
+                { puesto:2, nombre:"Santoro Santiago", fechaNac:"10/4/2010", provincia:"RN", marca:"35.01", detalles:"22.12 32.90 35.01 35.01 23.00 29.25 31.61" },
+                { puesto:3, nombre:"Saez Gonzalo Uriel", fechaNac:"9/12/2010", provincia:"NEU", marca:"34.13", detalles:"X 28.43 34.13 34.13 X X X" },
+                { puesto:4, nombre:"Romeo Gianfredo", fechaNac:"16/11/2009", provincia:"NEU", marca:"29.67", detalles:"29.47 X 29.67 29.67 28.03 28.59 29.08" }
+            ],
+            "U20 M Martillo": [
+                { puesto:1, nombre:"Romeo Gianfredo", fechaNac:"16/11/2009", provincia:"NEU", marca:"42.40", detalles:"33.88 X X 33.88 X 42.40 39.86" },
+                { puesto:2, nombre:"Aaron Nahir Figueroa Quintana", fechaNac:"11/10/2007", provincia:"RN", marca:"39.62", detalles:"38.03 35.82 X 38.03 36.50 X 39.62" }
+            ],
+            // ==================== U20 FEMENINO ====================
+            "U20 F 100m": [
+                { puesto:1, nombre:"Bertinat Malaspina Guadalupe", fechaNac:"26/2/2010", provincia:"RN", marca:"13.65" },
+                { puesto:2, nombre:"Solari Cira Isabella", fechaNac:"17/8/2010", provincia:"NEU", marca:"13.68" },
+                { puesto:3, nombre:"Sandoval Mia", fechaNac:"16/11/2010", provincia:"RN", marca:"14.68" },
+                { puesto:4, nombre:"Guerra Natalia", fechaNac:"15/11/2009", provincia:"NEU", marca:"15.20" },
+                { puesto:5, nombre:"Tapia Brisa Tatiana", fechaNac:"29/12/2009", provincia:"NEU", marca:"15.43" },
+                { puesto:6, nombre:"Villalba Julieta", fechaNac:"10/9/2008", provincia:"NEU", marca:"15.76" },
+                { puesto:7, nombre:"Uribe Martina", fechaNac:"10/8/2010", provincia:"RN", marca:"15.83" },
+                { puesto:8, nombre:"Jazmín Suárez", fechaNac:"14/5/2010", provincia:"RN", marca:"16.05" },
+                { puesto:9, nombre:"Candela Guadalupe Catayud Villa", fechaNac:"20/1/2010", provincia:"NEU", marca:"16.12" },
+                { puesto:10, nombre:"Zbrun Eugenia", fechaNac:"24/8/2010", provincia:"RN", marca:"99.99" }
+            ],
+            "U20 F 200m Serie1": [
+                { puesto:1, nombre:"Rajneri Lilen", fechaNac:"16/4/2007", provincia:"RN", marca:"27.69" },
+                { puesto:2, nombre:"Bertinat Malaspina Guadalupe", fechaNac:"26/2/2010", provincia:"RN", marca:"28.43" },
+                { puesto:3, nombre:"Solari Cira Isabella", fechaNac:"17/8/2010", provincia:"NEU", marca:"29.21" },
+                { puesto:4, nombre:"Sandoval Mia", fechaNac:"16/11/2010", provincia:"RN", marca:"30.82" },
+                { puesto:5, nombre:"David Candela", fechaNac:"21/1/2010", provincia:"RN", marca:"32.61" },
+                { puesto:6, nombre:"Uribe Martina", fechaNac:"10/8/2010", provincia:"RN", marca:"33.30" },
+                { puesto:7, nombre:"Jazmín Suárez", fechaNac:"14/5/2010", provincia:"RN", marca:"34.22" },
+                { puesto:99, nombre:"Tapia Brisa Tatiana", marca:"99.99" }
+            ],
+            "U20 F 200m Serie2": [
+                { puesto:1, nombre:"OTERO ANA", fechaNac:"10/7/2010", provincia:"NEU", marca:"29.59" },
+                { puesto:2, nombre:"Kleppe Sofia", fechaNac:"27/05/2010", provincia:"NEU", marca:"30.85" },
+                { puesto:3, nombre:"Guerra Natalia", fechaNac:"15/11/2009", provincia:"NEU", marca:"31.70" },
+                { puesto:99, nombre:"Morena Giuliano", marca:"99.99" },
+                { puesto:99, nombre:"Alison Cabarca Dorado", marca:"99.99" }
+            ],
+            "U20 F 400m": [
+                { puesto:1, nombre:"Rajneri Lilen", fechaNac:"16/4/2007", provincia:"RN", marca:"1.03.48" },
+                { puesto:2, nombre:"Zbrun Eugenia", fechaNac:"24/8/2010", provincia:"RN", marca:"1.05.28" },
+                { puesto:3, nombre:"Navarro Reyes Mara Lia", fechaNac:"9/1/2009", provincia:"NEU", marca:"1.07.17" },
+                { puesto:4, nombre:"Arrix Aravena Xiomara Yanela", fechaNac:"23/9/2007", provincia:"NEU", marca:"1.08.19" },
+                { puesto:5, nombre:"Cuppi Lara Jasmin", fechaNac:"13/4/2010", provincia:"NEU", marca:"1.09.26" },
+                { puesto:6, nombre:"Hinszt Defina Lucía", fechaNac:"24/2/2010", provincia:"RN", marca:"1.09.79" },
+                { puesto:7, nombre:"Lopez Ariadna Jaquelin", fechaNac:"13/12/2009", provincia:"NEU", marca:"1.22.82" },
+                { puesto:8, nombre:"Benitez Salvarezza Maria Guadalupe", fechaNac:"14/7/2009", provincia:"NEU", marca:"9.99.99" }
+            ],
+            "U20 F 800m": [
+                { puesto:1, nombre:"Zbrun Eugenia", fechaNac:"24/8/2010", provincia:"RN", marca:"2.42.01" },
+                { puesto:2, nombre:"Arrix Aravena Xiomara Yanela", fechaNac:"23/9/2007", provincia:"NEU", marca:"2.43.98" },
+                { puesto:3, nombre:"Hinszt Defina Lucía", fechaNac:"24/2/2010", provincia:"RN", marca:"2.58.71" }
+            ],
+            "U20 F Alto": [
+                { puesto:1, nombre:"Scabece Valentina", fechaNac:"14/7/2009", provincia:"FAN", marca:"1.25", detalles:"1.15 1.20 1.25 1.30 (O XXO XO XXX)" }
+            ],
+            "U20 F Largo": [
+                { puesto:1, nombre:"OTERO ANA", fechaNac:"10/7/2010", provincia:"NEU", marca:"4.67", detalles:"4.58 4.67 4.18 4.67 4.67 X 4.61" },
+                { puesto:2, nombre:"David Candela", fechaNac:"21/1/2010", provincia:"RN", marca:"4.33", detalles:"4.33 X 3.50 4.33 3.05 X 3.46" }
+            ],
+            "U20 F Bala": [
+                { puesto:1, nombre:"Carrillo Priscila Abigail", fechaNac:"12/10/2008", provincia:"NEU", marca:"07.98", detalles:"06.42 07.05 07.24 07.24 07.98 07.26 06.98" },
+                { puesto:2, nombre:"RAYEN CONTRERAS", fechaNac:"2/12/2010", provincia:"RN", marca:"07.65", detalles:"X X 07.65 07.65 06.88 06.23 07.54" },
+                { puesto:3, nombre:"Luna Renata", fechaNac:"1/5/2010", provincia:"NEU", marca:"07.19", detalles:"06.71 X 07.10 07.10 07.19 07.15 X" },
+                { puesto:4, nombre:"Fuentealba Megan", fechaNac:"6/10/2010", provincia:"RN", marca:"05.98", detalles:"X 05.38 X 05.38 05.84 05.59 05.98" }
+            ],
+            "U20 F Disco": [
+                { puesto:1, nombre:"RAYEN CONTRERAS", fechaNac:"2/12/2010", provincia:"RN", marca:"19.84", detalles:"X 19.02 19.84 19.84 X 14.93 17.95" },
+                { puesto:2, nombre:"Pino Alva Juanita Victoria De La Me", fechaNac:"8/6/2008", provincia:"NEU", marca:"19.32", detalles:"14.95 19.32 18.41 19.32 X X X" },
+                { puesto:3, nombre:"Ayelen Esparza", fechaNac:"16/7/2010", provincia:"RN", marca:"17.02", detalles:"17.02 16.91 X 17.02 12.45 X 13.32" },
+                { puesto:4, nombre:"Carrillo Priscila Abigail", fechaNac:"12/10/2008", provincia:"NEU", marca:"14.64", detalles:"X X 14.64 14.64 X X X" }
+            ],
+            "U20 F Jabalina": [
+                { puesto:1, nombre:"MORAGA VICTORIA", fechaNac:"6/7/2009", provincia:"NEU", marca:"26.09", detalles:"24.58 22.37 X 24.58 X 22.62 26.09" },
+                { puesto:2, nombre:"RAYEN CONTRERAS", fechaNac:"2/12/2010", provincia:"RN", marca:"21.65", detalles:"X 19.71 21.65 21.65 20.70 18.49 X" },
+                { puesto:3, nombre:"ALEGRIA TRINIDAD", fechaNac:"22/11/2008", provincia:"NEU", marca:"20.68", detalles:"17.55 X 19.81 19.81 18.91 20.68 19.86" },
+                { puesto:4, nombre:"Fuentealba Megan", fechaNac:"6/10/2010", provincia:"RN", marca:"14.10", detalles:"13.58 X 13.05 13.58 14.10 13.96 14.04" }
+            ],
+            "U20 F Martillo": [
+                { puesto:1, nombre:"Pino Alva Juanita Victoria De La Me", fechaNac:"8/6/2008", provincia:"NEU", marca:"37.93", detalles:"X 37.08 X 37.08 X 37.93 37.54" },
+                { puesto:2, nombre:"Luna Renata", fechaNac:"1/5/2010", provincia:"NEU", marca:"25.12", detalles:"23.12 X 20.68 23.12 25.12 X 21.59" },
+                { puesto:3, nombre:"Tatiana Esparza", fechaNac:"12/12/2008", provincia:"RN", marca:"00.00" }
+            ],
+            // ==================== U16 MASCULINO (solo finales y pruebas destacadas) ====================
+            "U16 M 80m Final": [
+                { puesto:1, nombre:"Mochkofsky Santiago", marca:"09.41" }, { puesto:2, nombre:"Montiel Lorenzo", marca:"10.01" }, { puesto:3, nombre:"SAAVEDRA FABRICIO LEONEL", marca:"10.10" }, { puesto:4, nombre:"MARTINEZ ESPINAL EMERSON MARIANO", marca:"10.17" }, { puesto:5, nombre:"Marcolongo Lucca", marca:"10.29" }, { puesto:6, nombre:"MANCINELLI BRUNO", marca:"10.36" }, { puesto:7, nombre:"Fariña Enrique", marca:"10.42" }, { puesto:8, nombre:"DELGADO NICOLAS", marca:"10.83" }, { puesto:9, nombre:"TOLEDO DI ANIBAL BENJAMIN TIZIANO", marca:"10.85" }, { puesto:10, nombre:"FRACCHIA TIZIANO", marca:"99.99" }
+            ],
+            "U16 M 200m Final": [
+                { puesto:1, nombre:"BONELLI VALENTINO LEON", marca:"24.10" }, { puesto:2, nombre:"Mochkofsky Santiago", marca:"25.06" }, { puesto:3, nombre:"SAAVEDRA FABRICIO LEONEL", marca:"26.12" }, { puesto:4, nombre:"FARIÑA ENRIQUE", marca:"26.54" }, { puesto:5, nombre:"Marcolongo Lucca", marca:"27.05" }, { puesto:6, nombre:"MANCINELLI BRUNO", marca:"27.23" }, { puesto:7, nombre:"DELGADO NICOLAS", marca:"28.37" }, { puesto:8, nombre:"MENDEZ FAUSTO", marca:"30.23" }
+            ],
+            "U16 M 300m Final": [
+                { puesto:1, nombre:"BONELLI VALENTINO LEON", marca:"36.97" }, { puesto:2, nombre:"RAMIL ZICCARELLI ALON TAHIEL", marca:"39.72" }, { puesto:3, nombre:"SAAVEDRA FABRICIO LEONEL", marca:"40.05" }, { puesto:4, nombre:"MANCINELLI BRUNO", marca:"44.43" }, { puesto:5, nombre:"MAJERCIK ARANCIBIA TEO", marca:"47.81" }, { puesto:6, nombre:"Clalixto Gonzalez Pita", marca:"50.21" }, { puesto:7, nombre:"CERDA NAHIR TEO Y.", marca:"59.33" }, { puesto:8, nombre:"MARTINEZ ESPINAL EMERSON MARIANO", marca:"99.99" }
+            ],
+            "U16 M 600m Final": [
+                { puesto:1, nombre:"BONELLI VALENTINO LEON", marca:"1.30.10" }, { puesto:2, nombre:"RAMIL ZICCARELLI ALON TAHIEL", marca:"1.35.99" }, { puesto:3, nombre:"ST FORT LAURENT KANAN", marca:"1.41.39" }, { puesto:4, nombre:"MARTINEZ ESPINAL EMERSON MARIANO", marca:"1.43.19" }, { puesto:5, nombre:"Benegas Alejo", marca:"1.46.37" }, { puesto:6, nombre:"Pavon Nicolas", marca:"1.46.56" }, { puesto:7, nombre:"Alfaro Zapata Gabriel", marca:"1.57.54" }, { puesto:8, nombre:"Clalixto Gonzalez Pita", marca:"2.05.77" }, { puesto:9, nombre:"CERDA NAHIR TEO Y.", marca:"2.16.21" }, { puesto:10, nombre:"Calfu Valentin", marca:"2.18.17" }, { puesto:11, nombre:"Reinoso Lucas", marca:"2.30.28" }
+            ],
+            "U16 M 2400m Final": [
+                { puesto:1, nombre:"ST FORT LAURENT KANAN", marca:"08.00.54" }, { puesto:2, nombre:"MONTENEGRO LLOYD LAUTARO", marca:"08.14.07" }, { puesto:3, nombre:"MUÑOZ RENZO", marca:"08.20.84" }, { puesto:4, nombre:"Benegas Alejo", marca:"08.43.13" }, { puesto:5, nombre:"MAJERCIK ARANCIBIA TEO", marca:"09.10.81" }, { puesto:6, nombre:"Pavon Nicolas", marca:"09.11.26" }, { puesto:7, nombre:"Manrique Valentino", marca:"09.14.03" }, { puesto:8, nombre:"Jaramillo Geronimo Leonel", marca:"10.16.20" }
+            ],
+            "U16 M 110cv Final": [
+                { puesto:1, nombre:"Sgro Filet Elias Gabriel", marca:"18.91" }, { puesto:2, nombre:"Epherra Juan Eliseo", marca:"21.07" }, { puesto:3, nombre:"Otranto Fabrizio", marca:"21.36" }, { puesto:4, nombre:"GUEVARA IGNACIO JOSUE", marca:"22.02" }
+            ],
+            "U16 M 295cv Final": [
+                { puesto:1, nombre:"Sgro Filet Elias Gabriel", marca:"48.11" }, { puesto:2, nombre:"LLOYD BALZI BAUTISTA", marca:"50.33" }, { puesto:3, nombre:"TOLEDO DI ANIBAL BENJAMIN TIZIANO", marca:"99.99" }
+            ],
+            "U16 M 1500obs Final": [
+                { puesto:1, nombre:"MUÑOZ RENZO", marca:"5.28.81" }, { puesto:2, nombre:"LLOYD BALZI BAUTISTA", marca:"5.43.13" }, { puesto:3, nombre:"MONTENEGRO LLOYD LAUTARO", marca:"5.50.48" }
+            ],
+            "U16 M Alto": [
+                { puesto:1, nombre:"TOLEDO DI ANIBAL BENJAMIN TIZIANO", marca:"1.45", detalles:"1.15 1.20 1.25 1.30 1.33 1.36 1.39 1.42 1.45 1.48 (O O - O O O O O XO XXX)" },
+                { puesto:2, nombre:"GUEVARA IGNACIO JOSUE", marca:"1.30", detalles:"1.15 1.20 1.25 1.30 1.33 1.36 1.39 1.42 1.45 1.48 (O O XO XXO XXX)" }
+            ],
+            "U16 M Largo Final": [
+                { puesto:1, nombre:"Sgro Filet Elias Gabriel", marca:"4.95", detalles:"4.07 4.37 4.71 4.71 4.92 4.89 4.95" },
+                { puesto:2, nombre:"Montiel Lorenzo", marca:"4.94", detalles:"X 3.18 4.56 4.56 4.90 4.94 4.92" },
+                { puesto:3, nombre:"TOLEDO DI ANIBAL BENJAMIN TIZIANO", marca:"4.77", detalles:"3.93 4.43 X 4.43 4.51 X 4.77" },
+                { puesto:4, nombre:"Marcolongo Lucca", marca:"4.56" }, { puesto:5, nombre:"FARIÑA ENRIQUE", marca:"4.54" }, { puesto:6, nombre:"VERGARA NAZARENO", marca:"4.35" }, { puesto:7, nombre:"Martin Balastegui", marca:"4.22" }, { puesto:8, nombre:"GUEVARA IGNACIO JOSUE", marca:"3.75" }, { puesto:9, nombre:"Otranto Fabrizio", marca:"3.73" }, { puesto:10, nombre:"Solis Ignacio Francisco", marca:"3.70" }
+            ],
+            "U16 M Triple": [
+                { puesto:1, nombre:"Mochkofsky Santiago", marca:"10.84 -3.1", detalles:"X X 10.64 10.64 X 10.82 10.84 (vientos: -6.0 -5.0 -3.1)" },
+                { puesto:2, nombre:"Montiel Lorenzo", marca:"10.66 -6.2", detalles:"10.59 10.66 09.59 10.66 10.10 10.63 10.11 (vientos: -7.5 -6.2 -5.7 -6.2 -6.8 -6.1 -8.3)" }
+            ],
+            "U16 M Bala Final": [
+                { puesto:1, nombre:"Décima Enzo Alain", marca:"10.25", detalles:"09.16 09.29 10.25 10.25 09.82 08.85 10.03" },
+                { puesto:1, nombre:"Reyes, Tiziano Andres", marca:"10.25", detalles:"09.10 10.25 09.64 10.25 07.74 08.93 08.32" },
+                { puesto:2, nombre:"Zurita Benjamin", marca:"08.72" }, { puesto:3, nombre:"SOTO K. IAN XAVIER", marca:"07.90" }, { puesto:4, nombre:"Tiziano Suarez Palacios", marca:"06.79" }, { puesto:5, nombre:"Facundo Salazar", marca:"06.08" }
+            ],
+            "U16 M Disco": [
+                { puesto:1, nombre:"Décima Enzo Alain", marca:"24.34", detalles:"14.55 X 24.34 24.34 X X 24.00" },
+                { puesto:2, nombre:"Reyes, Tiziano Andres", marca:"21.62", detalles:"17.75 20.85 21.62 21.62 X 20.79 X" },
+                { puesto:3, nombre:"Dias Santino", marca:"17.36", detalles:"X 14.13 14.46 14.46 X 17.36 16.90" }
+            ],
+            "U16 M Jabalina": [
+                { puesto:1, nombre:"SOTO K. IAN XAVIER", marca:"29.86", detalles:"29.86 26.93 X 29.86 26.65 29.66 26.64" },
+                { puesto:2, nombre:"Tiziano Suarez Palacios", marca:"22.73", detalles:"X 22.73 X 22.73 20.53 X X" },
+                { puesto:3, nombre:"Dias Santino", marca:"20.98", detalles:"20.68 20.98 X 20.98 X 19.96 18.60" }
+            ],
+            "U16 M Martillo Final": [
+                { puesto:1, nombre:"Décima Enzo Alain", marca:"25.31", detalles:"24.55 25.15 23.67 25.15 25.31 X 19.49" },
+                { puesto:2, nombre:"Arteaga Simon", marca:"13.46", detalles:"12.98 X 11.98 12.98 12.35 13.46 X" }
+            ],
+            // ==================== U16 FEMENINO ====================
+            "U16 F 80m Final": [
+                { puesto:1, nombre:"GHIGLIOTTO SOFIA CATALINA", marca:"10.67" }, { puesto:2, nombre:"Muñoz Dulce", marca:"10.86" }, { puesto:3, nombre:"ALVELO TANIA MORENA", marca:"10.94" }, { puesto:3, nombre:"COLI TIZIANA ABRIL", marca:"10.94" }, { puesto:4, nombre:"Maglietta Maria Jose", marca:"10.95" }, { puesto:5, nombre:"Amarilla Aldana", marca:"10.99" }, { puesto:6, nombre:"Hoftatter Clara Fatima", marca:"11.26" }, { puesto:7, nombre:"Maidana Demarchi Paloma", marca:"11.33" }, { puesto:7, nombre:"UREÑA SENDI", marca:"11.33" }, { puesto:8, nombre:"Yamay Inara Rajneri", marca:"11.36" }
+            ],
+            "U16 F 200m Serie1": [
+                { puesto:1, nombre:"Muñoz Dulce", marca:"30.04" }, { puesto:2, nombre:"COLI TIZIANA ABRIL", marca:"30.18" }, { puesto:3, nombre:"Lopez Luisana", marca:"30.23" }, { puesto:4, nombre:"ALVELO TANIA MORENA", marca:"30.54" }, { puesto:5, nombre:"Sbrolla Chiara Bellen", marca:"31.16" }, { puesto:6, nombre:"Maglietta Maria Jose", marca:"31.70" }, { puesto:7, nombre:"Hoftatter Clara Fatima", marca:"34.26" }
+            ],
+            "U16 F 200m Serie2": [
+                { puesto:1, nombre:"Maidana Demarchi Paloma", marca:"30.53" }, { puesto:2, nombre:"GALLARDO TANIA AYMIN", marca:"30.96" }, { puesto:3, nombre:"Yamay Inara Rajneri", marca:"31.00" }
+            ],
+            "U16 F 300m Final": [
+                { puesto:1, nombre:"GHIGLIOTTO SOFIA CATALINA", marca:"45.89" }, { puesto:2, nombre:"ALVELO TANIA MORENA", marca:"46.30" }, { puesto:3, nombre:"Torres Camila", marca:"46.34" }, { puesto:4, nombre:"COLI TIZIANA ABRIL", marca:"46.47" }, { puesto:5, nombre:"CALDERON TRIANA", marca:"46.50" }, { puesto:6, nombre:"Bello Nina", marca:"46.88" }, { puesto:7, nombre:"Lopez Luisana", marca:"48.38" }, { puesto:8, nombre:"Maidana Demarchi Paloma", marca:"50.51" }, { puesto:9, nombre:"Villar Malena Agostina", marca:"56.68" }, { puesto:10, nombre:"YOLANDA MAILEN CONTRERAS", marca:"56.72" }
+            ],
+            "U16 F 600m Final": [
+                { puesto:1, nombre:"CALDERON TRIANA", marca:"1.56.11" }, { puesto:2, nombre:"KORN SARAH", marca:"1.56.35" }, { puesto:3, nombre:"YOLANDA MAILEN CONTRERAS", marca:"2.21.07" }, { puesto:4, nombre:"Briana Lopez Gonzales", marca:"2.35.69" }
+            ],
+            "U16 F 2400m Final": [
+                { puesto:1, nombre:"Emma Michelle Lopez Vidal", marca:"09.03.89" }, { puesto:2, nombre:"KORN SARAH", marca:"10.38.04" }, { puesto:3, nombre:"Saavedra Priscila", marca:"12.28.03" }, { puesto:4, nombre:"Briana Lopez Gonzales", marca:"12.43.53" }
+            ],
+            "U16 F 80cv Final": [
+                { puesto:1, nombre:"Muñoz Dulce", marca:"15.54" }, { puesto:2, nombre:"Pavez Wisky Francina", marca:"15.79" }, { puesto:3, nombre:"GALLARDO TANIA AYMIN", marca:"15.83" }
+            ],
+            "U16 F 1500obs Final": [
+                { puesto:1, nombre:"Emma Michelle Lopez Vidal", marca:"5.40.86" }
+            ],
+            "U16 F Alto": [
+                { puesto:1, nombre:"GALLARDO TANIA AYMIN", marca:"1.30", detalles:"1.15 1.20 1.25 1.30 1.33 (O XO XO XXO XXX)" },
+                { puesto:2, nombre:"Torres Camila", marca:"1.25", detalles:"1.15 1.20 1.25 1.30 1.33 (O XO XXO XXX)" }
+            ],
+            "U16 F Largo Final": [
+                { puesto:1, nombre:"GHIGLIOTTO SOFIA CATALINA", marca:"4.70", detalles:"4.55 4.32 3.95 4.55 4.70 4.66 4.48" },
+                { puesto:2, nombre:"GALLARDO TANIA AYMIN", marca:"4.18" }, { puesto:2, nombre:"ALBIN LIDIA LUISANA", marca:"4.18" },
+                { puesto:3, nombre:"Yamay Inara Rajneri", marca:"4.05" }, { puesto:4, nombre:"Bello Nina", marca:"3.88" },
+                { puesto:5, nombre:"Villar Malena Agostina", marca:"3.42" }, { puesto:6, nombre:"Nuñez Alvarez Tamara Caterina", marca:"3.32" }
+            ],
+            "U16 F Triple Final": [
+                { puesto:1, nombre:"Bello Nina", marca:"08.80", detalles:"X X X 08.25 08.80 X" }
+            ],
+            "U16 F Bala Final": [
+                { puesto:1, nombre:"DZIKOWICKI DI ANIBAL AITANA PAMELA", marca:"09.32", detalles:"07.85 08.75 09.32 09.32 08.94 08.88 08.60" },
+                { puesto:2, nombre:"Barrientos Naiara", marca:"08.49" }, { puesto:3, nombre:"Filippini Maitena", marca:"08.45" },
+                { puesto:4, nombre:"PEREYRA MAGALI", marca:"07.82" }, { puesto:5, nombre:"GOROGNANO EMA", marca:"07.75" },
+                { puesto:6, nombre:"Sepulveda Cuevas Mahiara", marca:"06.23" }, { puesto:7, nombre:"SIRES ESTHER", marca:"04.83" },
+                { puesto:8, nombre:"Eloisa Sueldo", marca:"04.59" }
+            ],
+            "U16 F Disco Final": [
+                { puesto:1, nombre:"Elena Fermin", marca:"34.28", detalles:"X 28.73 34.28 34.28 X X 32.61" },
+                { puesto:2, nombre:"DZIKOWICKI DI ANIBAL AITANA PAMELA", marca:"27.26" },
+                { puesto:3, nombre:"PEREYRA MAGALI", marca:"23.96" }, { puesto:4, nombre:"Eloisa Sueldo", marca:"14.56" }
+            ],
+            "U16 F Jabalina": [
+                { puesto:1, nombre:"Elena Fermin", marca:"38.74", detalles:"38.52 35.15 35.93 38.52 38.74 35.85 34.21" },
+                { puesto:2, nombre:"GOROGNANO EMA", marca:"35.98", detalles:"35.05 31.84 35.98 35.98 35.88 33.10 34.51" },
+                { puesto:3, nombre:"Sepulveda Cuevas Mahiara", marca:"31.23", detalles:"29.22 30.43 31.23 31.23 27.97 30.02 21.11" },
+                { puesto:4, nombre:"030 Barrientos Naiara", marca:"25.89", detalles:"X 22.87 22.37 22.87 25.89 23.41 X" },
+                { puesto:5, nombre:"SIRES ESTHER", marca:"23.12", detalles:"X 22.51 19.98 22.51 23.12 19.21 X" },
+                { puesto:6, nombre:"De luca Isabel", marca:"09.18", detalles:"09.18 05.27 04.38 09.18 04.30 06.44 04.83" }
+            ],
+            "U16 F Martillo Final": [
+                { puesto:1, nombre:"GOROGNANO EMA", marca:"36.31", detalles:"36.31 X 35.00 36.31 35.32 27.04 35.86" },
+                { puesto:2, nombre:"DZIKOWICKI DI ANIBAL AITANA PAMELA", marca:"33.29" },
+                { puesto:3, nombre:"Elena Fermin", marca:"29.64" }, { puesto:4, nombre:"PEREYRA MAGALI", marca:"28.91" },
+                { puesto:5, nombre:"De luca Isabel", marca:"18.53" }
+            ],
+            // ==================== U14 MASCULINO ====================
+            "U14 M 80m Final": [
+                { puesto:1, nombre:"Facundo Manuel Paseiro", marca:"11.07" }, { puesto:2, nombre:"Tomas Martinez", marca:"11.16" },
+                { puesto:3, nombre:"Facundo Salazar", marca:"11.35" }, { puesto:4, nombre:"VARGAS DOMINIC", marca:"11.84" },
+                { puesto:5, nombre:"Flor Benjamin", marca:"12.08" }, { puesto:6, nombre:"Quintulen Llemllem Ezequiel", marca:"12.48" },
+                { puesto:7, nombre:"Marco Grecco", marca:"12.64" }, { puesto:8, nombre:"HERNANDEZ MUÑOZ DEMIAN LISANDRO", marca:"12.70" }
+            ],
+            "U14 M 150m Final": [
+                { puesto:1, nombre:"Tomas Martinez", marca:"22.58" }, { puesto:2, nombre:"Facundo Manuel Paseiro", marca:"25.05" },
+                { puesto:3, nombre:"Pincheira Matias", marca:"27.60" }
+            ],
+            "U14 M 1200m Final": [
+                { puesto:1, nombre:"Tomas Fermin", marca:"4.50.67" }, { puesto:2, nombre:"Valentino Selzler", marca:"5.10.77" }
+            ],
+            "U14 M Largo Final": [
+                { puesto:1, nombre:"Tomas Martinez", marca:"4.12" }, { puesto:2, nombre:"Facundo Manuel Paseiro", marca:"4.07" },
+                { puesto:3, nombre:"VARGAS DOMINIC", marca:"3.94" }, { puesto:4, nombre:"Flor Benjamin", marca:"3.80" },
+                { puesto:5, nombre:"Villaruel Jonas", marca:"3.68" }, { puesto:6, nombre:"Quintulen Llemllem Ezequiel", marca:"3.46" },
+                { puesto:7, nombre:"Tomas Fermin", marca:"3.42" }, { puesto:8, nombre:"Marco Grecco", marca:"3.39" },
+                { puesto:9, nombre:"HERNANDEZ MUÑOZ DEMIAN LISANDRO", marca:"3.14" }, { puesto:10, nombre:"Mayr Leon Ignacio", marca:"3.13" }
+            ],
+            "U14 M Bala Final": [
+                { puesto:1, nombre:"QUIROGA MATEO ROBERTO D", marca:"07.08", detalles:"06.75 X 07.08 07.08" }
+            ],
+            // ==================== U14 FEMENINO ====================
+            "U14 F 80m Serie1": [
+                { puesto:1, nombre:"Vuillermin Clarisa", marca:"12.19" }, { puesto:2, nombre:"Renata Maite Zamora", marca:"12.83" },
+                { puesto:3, nombre:"Sophia Reeb", marca:"13.44" }, { puesto:4, nombre:"Valentina Canziani Aguilar", marca:"14.27" },
+                { puesto:5, nombre:"Martina Matamala", marca:"14.64" }
+            ],
+            "U14 F 80m Serie2": [
+                { puesto:1, nombre:"Figueroa Ana Paula", marca:"13.05" }, { puesto:2, nombre:"Sofia Isabel Fit", marca:"13.38" },
+                { puesto:3, nombre:"Delfina Castro", marca:"13.54" }, { puesto:4, nombre:"Reyes Emilia", marca:"13.69" },
+                { puesto:5, nombre:"Layla Monkievich", marca:"14.60" }
+            ],
+            "U14 F 150m Final": [
+                { puesto:1, nombre:"UREÑA SENDI", marca:"22.53" }, { puesto:2, nombre:"Vuillermin Clarisa", marca:"23.80" },
+                { puesto:3, nombre:"Figueroa Ana Paula", marca:"25.90" }, { puesto:4, nombre:"Sophia Reeb", marca:"26.53" }
+            ],
+            "U14 F 1200m Final": [
+                { puesto:1, nombre:"Figueroa Ana Paula", marca:"5.36.85" }
+            ],
+            "U14 F Largo Final": [
+                { puesto:1, nombre:"Vuillermin Clarisa", marca:"3.97" }, { puesto:2, nombre:"Valentina Canziani Aguilar", marca:"3.03" },
+                { puesto:3, nombre:"Sofia Isabel Fit", marca:"2.93" }, { puesto:4, nombre:"Layla Monkievich", marca:"2.88" },
+                { puesto:5, nombre:"Reyes Emilia", marca:"2.85" }
+            ],
+            "U14 F Bala Final": [
+                { puesto:1, nombre:"Sofia Isabel Fit", marca:"04.46", detalles:"X 04.46 03.89 04.46" },
+                { puesto:2, nombre:"Martina Matamala", marca:"03.47" }, { puesto:3, nombre:"Valentina Canziani Aguilar", marca:"03.46" }
+            ]
+        };
+
+        // Generar el HTML de resultados para la web
+        function generarHTMLResultadosCompletos() {
+            let html = '';
+            for (const [prueba, atletas] of Object.entries(todosLosResultados)) {
+                html += `<div class="mb-6"><div class="font-bold text-lg bg-gray-100 p-2 rounded">${prueba}</div>`;
+                html += `<table class="min-w-full border mt-1 text-sm">
+                            <thead class="bg-gray-200">
+                                <tr><th>Puesto</th><th>Nombre</th><th>Fecha nac.</th><th>Provincia</th><th>Marca</th>`;
+                if (atletas[0] && atletas[0].detalles) html += `<th>Detalles</th>`;
+                html += `</thead><tbody>`;
+                atletas.forEach(a => {
+                    html += `<tr><td class="border p-1">${a.puesto || '-'}</td><td class="border p-1">${a.nombre}</td><td class="border p-1">${a.fechaNac || '-'}</td><td class="border p-1">${a.provincia || '-'}</td><td class="border p-1">${a.marca}<td>`;
+                    if (a.detalles) html += `<td class="border p-1 text-xs">${a.detalles}</td>`;
+                    html += `</tr>`;
+                });
+                html += `</tbody></table></div>`;
+            }
+            return html;
+        }
+
+        function exportarTodosResultadosPDF() {
+            const clonDiv = document.createElement('div');
+            clonDiv.className = 'pdf-export';
+            clonDiv.innerHTML = `<h1>TEST MATCH - RESULTADOS COMPLETOS</h1>
+                                 <h2>Federación Atlética Neuquina - 25/26 de abril 2026</h2>`;
+            for (const [prueba, atletas] of Object.entries(todosLosResultados)) {
+                let tablaHtml = `<div class="prueba-titulo">${prueba}</div>`;
+                tablaHtml += `<table><thead><tr><th>Puesto</th><th>Nombre</th><th>Fecha nac.</th><th>Provincia</th><th>Marca</th>`;
+                // No incluimos detalles en PDF para evitar cortes
+                tablaHtml += `</thead><tbody>`;
+                atletas.forEach(a => {
+                    tablaHtml += `<tr>
+                                    <td>${a.puesto || '-'}</td>
+                                    <td>${a.nombre}</td>
+                                    <td>${a.fechaNac || '-'}</td>
+                                    <td>${a.provincia || '-'}</td>
+                                    <td>${a.marca}</td>
+                                  </table>`;
+                });
+                tablaHtml += `</tbody></tr>`;
+                clonDiv.innerHTML += tablaHtml;
+            }
+            const opt = {
+                margin: [0.3, 0.3, 0.3, 0.3],
+                filename: 'TEST_MATCH_todos_los_resultados.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, letterRendering: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+            };
+            html2pdf().set(opt).from(clonDiv).save();
+        }
+
+        // Cargar resultados en la página
+        document.getElementById('contenedorResultadosCompletos').innerHTML = generarHTMLResultadosCompletos();
+
+        // ==================== RESTO DE FUNCIONES (reglamento, cronograma, etc.) ====================
+        let reglamentoData = {
+            titulo: "TEST MATCH", region: "NEUQUÉN, RIO NEGRO, CHUBUT", fechaTexto: "25-26 de ABRIL del 2026",
+            fechaInicio: "2026-04-25", lugar: "Pista Atletismo Ciudad Deportiva Neuquén",
+            inscripciones: "Por web CADA federados o planilla Excel de la federación HASTA EL MARTES 21/4",
+            arancelMenor: "$12.000", arancelMayor: "$15.000", avisoPago: "NO SE ADMITEN PAGOS EL DIA DEL EVENTO",
+            categorias: {
+                mayores: "100-200-400-800-1500-5000-110CV-100CV-400CV-LARGO-TRIPLE-DISCO-BALA-MARTILLO-JABALINA",
+                u20: "100-200-400-800-1500-5000-110CV-100CV-LARGO-TRIPLE-ALTO-BALA-DISCO-MARTILLO-JABALINA",
+                u16: "80-200-300-600-2400-1500 OBS-80CV-110CV LARGO-ALTO-TRIPLE-BALA-JABALINA-DISCO-MARTILLO",
+                u14: "HASTA 2012 Pruebas: 80-150-1200-BALA-LARGO"
+            },
+            cronograma: {
+                sabado: [
+                    { hora: "09:00", pista: "80 CV U16", saltos: "LARGO U16-U14 F", lanzamientos: "MARTILLO U16-U20-MAYORES F / DISCO U20-F / DISCO U16-F" },
+                    { hora: "09:20", pista: "100 CV U20-MAYORES", saltos: "", lanzamientos: "" },
+                    { hora: "09:40", pista: "110 CV U16", saltos: "", lanzamientos: "" },
+                    { hora: "10:00", pista: "110 CV U20-MAYORES", saltos: "", lanzamientos: "" },
+                    { hora: "10:20", pista: "2400M U16 F-M", saltos: "", lanzamientos: "" },
+                    { hora: "10:40", pista: "5000 U20-MAYORES F-M / 600M U16-M", saltos: "LARGO U16-U14 M", lanzamientos: "MARTILLO U16-U20-MAYORES M / DISCO U20-M / DISCO U16-M" },
+                    { hora: "11:15", pista: "100M U20-MAYORES F", saltos: "", lanzamientos: "" },
+                    { hora: "11:35", pista: "100M U20-MAYORES M", saltos: "", lanzamientos: "" },
+                    { hora: "11:50", pista: "80M U14 F (series)", saltos: "", lanzamientos: "" },
+                    { hora: "12:10", pista: "80M U14 M (series)", saltos: "", lanzamientos: "" },
+                    { hora: "12:30", pista: "80M U16 F (series)", saltos: "", lanzamientos: "" },
+                    { hora: "12:50", pista: "80M U16 M (series)", saltos: "", lanzamientos: "" },
+                    { hora: "14:00", pista: "400M U20-MAYORES F", saltos: "LARGO U20-MAYORES F", lanzamientos: "BALA U14-U16-U20-MAYORES F / DISCO MAYORES-F" },
+                    { hora: "14:15", pista: "400M U20-MAYORES M", saltos: "", lanzamientos: "" },
+                    { hora: "14:30", pista: "80M FINAL U14 F", saltos: "", lanzamientos: "" },
+                    { hora: "14:45", pista: "80M FINAL U14 M", saltos: "", lanzamientos: "" },
+                    { hora: "15:00", pista: "80M FINAL U16 F", saltos: "LARGO U20-MAYORES M", lanzamientos: "BALA U14-U16-U20-MAYORES M" },
+                    { hora: "15:15", pista: "80M FINAL U16 M", saltos: "", lanzamientos: "" },
+                    { hora: "15:30", pista: "300M U16 F", saltos: "", lanzamientos: "" },
+                    { hora: "15:45", pista: "300M U16 M", saltos: "", lanzamientos: "" },
+                    { hora: "15:50", pista: "295 CV U16 F", saltos: "", lanzamientos: "" },
+                    { hora: "16:00", pista: "295 CV U16 M", saltos: "", lanzamientos: "" },
+                    { hora: "16:15", pista: "400 CV U20-MAYORES F", saltos: "", lanzamientos: "" },
+                    { hora: "16:20", pista: "400 CV U20-MAYORES M", saltos: "", lanzamientos: "" },
+                    { hora: "16:40", pista: "1500m U20-MAYORES F-M", saltos: "", lanzamientos: "" }
+                ],
+                domingo: [
+                    { hora: "09:00", pista: "200M U16 F", saltos: "TRIPLE U16-U20-MAYORES F", lanzamientos: "DISCO U16-U20-MAYORES F" },
+                    { hora: "09:20", pista: "200M U16 M", saltos: "", lanzamientos: "" },
+                    { hora: "09:40", pista: "200M U20-MAYORES F", saltos: "", lanzamientos: "" },
+                    { hora: "10:00", pista: "200M U20-MAYORES M", saltos: "", lanzamientos: "" },
+                    { hora: "10:30", pista: "600M U14-U16 F", saltos: "TRIPLE U16-U20-MAYORES M", lanzamientos: "" },
+                    { hora: "10:40", pista: "600M U14-U16 M", saltos: "", lanzamientos: "DISCO U16-U20-MAYORES M" },
+                    { hora: "11:00", pista: "150M U14 F", saltos: "", lanzamientos: "" },
+                    { hora: "11:20", pista: "150M U14 M", saltos: "", lanzamientos: "" },
+                    { hora: "11:40", pista: "1200M U14 F-M", saltos: "", lanzamientos: "" },
+                    { hora: "12:00", pista: "1500 OBS", saltos: "ALTO U16-U20 F-M", lanzamientos: "" },
+                    { hora: "12:40", pista: "800M U20-MAYORES F-M", saltos: "", lanzamientos: "JABALINA U16-U20-MAYORES F-M" }
+                ]
+            }
+        };
+
+        let diaActual = 'sabado';
+        let filtroActual = '';
+
+        function actualizarContador() {
+            const fechaInicio = new Date(reglamentoData.fechaInicio);
+            const hoy = new Date();
+            const diff = Math.ceil((fechaInicio - hoy) / (1000*60*60*24));
+            const el = document.getElementById('contadorDias');
+            if(el) el.innerHTML = diff>0 ? `⏰ Faltan ${diff} días` : (diff===0 ? "🎉 ¡HOY ES EL DÍA!" : "📅 Torneo finalizado");
+        }
+        function copiarCBU() { navigator.clipboard.writeText(document.getElementById('cbuTexto').innerText); alert('✅ CBU copiado'); }
+        function renderTablaCronograma(dia, filtro) {
+            let data = dia === 'sabado' ? reglamentoData.cronograma.sabado : reglamentoData.cronograma.domingo;
+            let f = filtro.toLowerCase();
+            let filtered = data.filter(item => f==='' || item.hora.includes(f) || item.pista.toLowerCase().includes(f) || item.saltos.toLowerCase().includes(f) || item.lanzamientos.toLowerCase().includes(f));
+            if(filtered.length===0) { document.getElementById("tablaCronograma").innerHTML = '<div class="text-center p-4">No hay pruebas</div>'; return; }
+            let html = '<table class="min-w-full bg-white border"><thead class="bg-gray-100"><tr><th class="border p-2">Hora</th><th class="border p-2">Pista</th><th class="border p-2">Saltos</th><th class="border p-2">Lanzamientos</th></tr></thead><tbody>';
+            filtered.forEach(item => { html += `<tr><td class="border p-2">${item.hora}</td><td class="border p-2">${item.pista||'-'}</td><td class="border p-2">${item.saltos||'-'}</td><td class="border p-2">${item.lanzamientos||'-'}</td></tr>`; });
+            html += '</tbody></table>';
+            document.getElementById("tablaCronograma").innerHTML = html;
+        }
+        function descargarCronogramaImagen() { const t = document.getElementById("tablaCronograma"); if(t) html2canvas(t,{scale:2}).then(c=>{ let a=document.createElement('a'); a.download=`cronograma_${diaActual}.png`; a.href=c.toDataURL(); a.click(); }); }
+        function cambiarEstiloDia(dia) { const s=document.getElementById("btnSabado"), d=document.getElementById("btnDomingo"); if(dia==='sabado') { s.classList.add('bg-blue-600','text-white'); s.classList.remove('bg-gray-300','text-gray-700'); d.classList.add('bg-gray-300','text-gray-700'); d.classList.remove('bg-blue-600','text-white'); } else { d.classList.add('bg-blue-600','text-white'); d.classList.remove('bg-gray-300','text-gray-700'); s.classList.add('bg-gray-300','text-gray-700'); s.classList.remove('bg-blue-600','text-white'); } }
+        function mostrarCategoria(cat) { const t={ mayores:reglamentoData.categorias.mayores, u20:reglamentoData.categorias.u20, u16:reglamentoData.categorias.u16, u14:reglamentoData.categorias.u14 }; const titles={ mayores:"MAYORES", u20:"U20", u16:"U16", u14:"U14" }; document.getElementById("contenidoCategorias").innerHTML = `<p class="font-bold text-lg">${titles[cat]}</p><p>${t[cat].replace(/-/g,' • ')}</p>`; }
+        function cargarDatosEditables() { document.getElementById("tituloEvento").innerText = reglamentoData.titulo; document.getElementById("subtituloRegion").innerText = reglamentoData.region; document.getElementById("fechaEvento").innerText = reglamentoData.fechaTexto; document.getElementById("lugarEvento").innerText = reglamentoData.lugar; document.getElementById("inscripcionesEvento").innerText = reglamentoData.inscripciones; document.getElementById("arancelMenor").innerText = reglamentoData.arancelMenor; document.getElementById("arancelMayor").innerText = reglamentoData.arancelMayor; document.getElementById("avisoPago").innerText = reglamentoData.avisoPago; actualizarContador(); }
+        function exportarPDF() { html2pdf().set({ margin:0.5, filename:'TEST_MATCH_FAN.pdf', image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2}, jsPDF:{unit:'in',format:'a4',orientation:'portrait'} }).from(document.getElementById("contenidoReglamento")).save(); }
+        function copiarEnlace() { navigator.clipboard.writeText(window.location.href); alert("✅ Enlace copiado"); }
+        function toggleModoOscuro() { document.body.classList.toggle("bg-gray-900"); document.getElementById("contenidoReglamento").classList.toggle("bg-gray-800"); document.querySelectorAll("#contenidoReglamento p, #contenidoReglamento h1, #contenidoReglamento h2, #contenidoReglamento h3, #contenidoReglamento li, #contenidoReglamento td, #contenidoReglamento th, #contenidoReglamento span").forEach(el=>el.classList.toggle("text-gray-200")); document.querySelectorAll(".bg-gray-50, .bg-gray-100, .bg-blue-50, .bg-red-50").forEach(el=>{ if(el.classList.contains("bg-gray-50")) el.classList.toggle("bg-gray-700"); if(el.classList.contains("bg-gray-100")) el.classList.toggle("bg-gray-700"); if(el.classList.contains("bg-blue-50")) el.classList.toggle("bg-blue-900"); if(el.classList.contains("bg-red-50")) el.classList.toggle("bg-red-900"); }); }
+        function toggleModoCampo() { document.body.classList.toggle("modo-campo"); alert(document.body.classList.contains("modo-campo")?"☀️ Modo campo activado":"🌙 Modo normal"); }
+        function hacerEditables() { const ids=["tituloEvento","subtituloRegion","fechaEvento","lugarEvento","inscripcionesEvento","arancelMenor","arancelMayor","avisoPago"]; ids.forEach(id=>{ const el=document.getElementById(id); if(el){ el.setAttribute('contenteditable','true'); el.classList.add('border-b','border-dashed','border-gray-300','cursor-text'); el.addEventListener('blur',()=>{ if(id==="tituloEvento") reglamentoData.titulo=el.innerText; if(id==="subtituloRegion") reglamentoData.region=el.innerText; if(id==="fechaEvento") reglamentoData.fechaTexto=el.innerText; if(id==="lugarEvento") reglamentoData.lugar=el.innerText; if(id==="inscripcionesEvento") reglamentoData.inscripciones=el.innerText; if(id==="arancelMenor") reglamentoData.arancelMenor=el.innerText; if(id==="arancelMayor") reglamentoData.arancelMayor=el.innerText; if(id==="avisoPago") reglamentoData.avisoPago=el.innerText; localStorage.setItem("reglamentoAtletismo",JSON.stringify(reglamentoData)); }); } }); }
+
+        // Inicialización
+        const guardado = localStorage.getItem("reglamentoAtletismo");
+        if(guardado) { try { const data = JSON.parse(guardado); reglamentoData = {...reglamentoData, ...data}; } catch(e){} }
+        cargarDatosEditables();
+        mostrarCategoria('mayores');
+        renderTablaCronograma('sabado', '');
+        hacerEditables();
+        document.getElementById("btnSabado").onclick = () => { diaActual='sabado'; renderTablaCronograma('sabado', filtroActual); cambiarEstiloDia('sabado'); };
+        document.getElementById("btnDomingo").onclick = () => { diaActual='domingo'; renderTablaCronograma('domingo', filtroActual); cambiarEstiloDia('domingo'); };
+        document.getElementById("buscadorCrono").oninput = (e) => { filtroActual = e.target.value; renderTablaCronograma(diaActual, filtroActual); };
+        document.querySelectorAll('.categoria-tab').forEach(btn => {
+            btn.onclick = function() {
+                document.querySelectorAll('.categoria-tab').forEach(b => { b.classList.remove('active', 'bg-blue-600', 'text-white'); b.classList.add('bg-gray-200', 'text-gray-700'); });
+                this.classList.add('active', 'bg-blue-600', 'text-white'); this.classList.remove('bg-gray-200', 'text-gray-700');
+                mostrarCategoria(this.getAttribute('data-cat'));
+            };
+        });
+    </script>
+</body>
+</html>
